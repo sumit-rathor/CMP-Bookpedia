@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -65,7 +66,8 @@ fun BookListItem(
         ) {
             Box(
                 modifier = Modifier
-                    .height(100.dp),
+                    .size(100.dp)
+                    .aspectRatio(0.65f, matchHeightConstraintsFirst = true),    // Constrains Box to 65.dp x 100.dp
                 contentAlignment = Alignment.Center
             ) {
                 var imageLoadResult by remember {
@@ -105,11 +107,7 @@ fun BookListItem(
                             } else {
                                 ContentScale.Fit
                             },
-                            modifier = Modifier
-                                .aspectRatio(
-                                    ratio = 0.65f,  // width will be 65% of the height
-                                    matchHeightConstraintsFirst = true  // The parent height is matched first then width is calculated
-                                )
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
                 }
