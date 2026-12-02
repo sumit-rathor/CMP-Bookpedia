@@ -20,7 +20,7 @@ suspend inline fun <reified T> safeCall(
     } catch (_: UnresolvedAddressException) {
         return Result.Error(DataError.Remote.NO_INTERNET)
     } catch (_: Exception) {
-        currentCoroutineContext().ensureActive()
+        currentCoroutineContext().ensureActive()    // currentCoroutineContext().ensureActive() prevents catch (_: Exception) from swallowing CancellationException.
         return Result.Error(DataError.Remote.UNKNOWN)
     }
     return responseToResult(response)
