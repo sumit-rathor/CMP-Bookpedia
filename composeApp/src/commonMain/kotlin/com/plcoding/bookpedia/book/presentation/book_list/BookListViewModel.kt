@@ -6,15 +6,19 @@ import com.plcoding.bookpedia.book.domain.Book
 import com.plcoding.bookpedia.book.domain.BookRepository
 import com.plcoding.bookpedia.core.domain.onError
 import com.plcoding.bookpedia.core.domain.onSuccess
-import com.plcoding.bookpedia.core.presentation.UiText
+import com.plcoding.bookpedia.core.domain.toUiText
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -23,10 +27,21 @@ class BookListViewModel(
     private val bookRepository: BookRepository
 ) : ViewModel() {
 
-    private val cachedBooks = emptyList<Book>()
+    private var cachedBooks = emptyList<Book>()
+    private var searchJob: Job? = null
 
     private val _state = MutableStateFlow(BookListState())
-    val state = _state.asStateFlow() // or you can also use val state: StateFlow<BookListState> = _state
+    val state = _state
+        .onStart {
+            if (cachedBooks.isEmpty()) {
+                observeSearchQuery()
+            }
+        }
+        .stateIn(   // Converts the flow again into a StateFlow (with some modifications)
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000L),
+            _state.value
+        )
 
     fun onAction(action: BookListAction) {
         when (action) {
@@ -49,9 +64,9 @@ class BookListViewModel(
     @OptIn(FlowPreview::class)
     private fun observeSearchQuery() {
         state
-            .map { it.searchQuery }
-            .distinctUntilChanged()
-            .debounce(500L.milliseconds)
+            .map { it.searchQuery } // .map { } returns a modified value each emission
+            .distinctUntilChanged() // Filters out consecutive duplicate emissions from the flow
+            .debounce(500L.milliseconds)    // Delays emitting a value until 500 milliseconds have passed without any new values arriving
             .onEach { query ->
                 when {
                     query.isBlank() -> {
@@ -61,33 +76,33 @@ class BookListViewModel(
                         ) }
                     }
                     query.length >= 2 -> {
-                        searchBooks(query)
+                        searchJob?.cancel() // Avoids race conditions
+                        searchJob = searchBooks(query)
                     }
                 }
             }
-            .launchIn(viewModelScope)
+            .launchIn(viewModelScope)   // Equivalent to viewModelScope.launch { }
     }
 
-    private fun searchBooks(query: String) {
+    private fun searchBooks(query: String) = viewModelScope.launch {
         _state.update { it.copy(
             isLoading = true
         ) }
-        viewModelScope.launch {
-            bookRepository
-                .searchBooks(query)
-                .onSuccess { searchResults ->
-                    _state.update { it.copy(
-                        isLoading = false,
-                        errorMessage = null
-                    ) }
-                }
-                .onError { error ->
-                    _state.update { it.copy(
-                        searchResults = emptyList(),
-                        isLoading = false,
-//                        errorMessage =
-                    ) }
-                }
-        }
+        bookRepository
+            .searchBooks(query)
+            .onSuccess { searchResults ->
+                _state.update { it.copy(
+                    isLoading = false,
+                    errorMessage = null,
+                    searchResults = searchResults
+                ) }
+            }
+            .onError { error ->
+                _state.update { it.copy(
+                    searchResults = emptyList(),
+                    isLoading = false,
+                    errorMessage = error.toUiText()
+                ) }
+            }
     }
 }
