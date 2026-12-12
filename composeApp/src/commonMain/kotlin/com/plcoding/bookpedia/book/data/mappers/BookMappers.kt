@@ -8,9 +8,9 @@ fun SearchedBookDto.toBook(): Book {
         id = id.substringAfterLast("/"),
         title = title,
         imageUrl = if (coverKey != null) {
-            "https://covers.openlibrary.org/b/oblid/${coverKey}-L.jpg"
+            "https://covers.openlibrary.org/b/id/${coverKey}-M.jpg"
         } else {
-            "https://covers.openlibrary.org/b/id/${coverAlternativeKey}-L.jpg"
+            "https://covers.openlibrary.org/b/oblid/${coverAlternativeKey}-M.jpg"
         },
         authors = authorNames ?: emptyList(),
         description = null,
