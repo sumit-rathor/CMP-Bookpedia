@@ -16,11 +16,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +38,7 @@ import com.plcoding.bookpedia.core.presentation.DarkBlue
 import com.plcoding.bookpedia.core.presentation.DesertWhite
 import com.plcoding.bookpedia.core.presentation.SandYellow
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import cmp_bookpedia.composeapp.generated.resources.search_results
 import cmp_bookpedia.composeapp.generated.resources.favorites
@@ -123,17 +122,17 @@ private fun BookListScreen(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                TabRow(
+                PrimaryTabRow(
                     selectedTabIndex = state.selectedTabIndex,
                     modifier = Modifier
                         .padding(vertical = 12.dp)
                         .widthIn(700.dp)
                         .fillMaxWidth(),
-                    indicator = { tabPositions ->   // This parameter changes the indicator underline in the tabs to SandYellow color
-                        TabRowDefaults.SecondaryIndicator(
+                    indicator = {   // This parameter changes the indicator underline in the tabs to SandYellow color
+                        TabRowDefaults.PrimaryIndicator(
                             color = SandYellow,
                             modifier = Modifier
-                                .tabIndicatorOffset(tabPositions[state.selectedTabIndex])
+                                .tabIndicatorOffset(state.selectedTabIndex, matchContentSize = false)
                         )
                     }
                 ) {
