@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,7 +68,8 @@ fun BookListItem(
             Box(
                 modifier = Modifier
                     .size(100.dp)
-                    .aspectRatio(0.65f, matchHeightConstraintsFirst = true),    // Constrains Box to 65.dp x 100.dp
+                    .aspectRatio(0.65f, matchHeightConstraintsFirst = true) // Constrains Box to 65.dp x 100.dp
+                    .clip(RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 var imageLoadResult by remember {
@@ -82,7 +84,7 @@ fun BookListItem(
                     model = book.imageUrl,
                     onSuccess = {
                         imageLoadResult =
-                            if (it.painter.intrinsicSize.width > 1 && it.painter.intrinsicSize.height > 1) {    // Checks if the image is greater than 1 px * 1 px size
+                            if (it.painter.intrinsicSize.width > 1 && it.painter.intrinsicSize.height > 1) {    // Checks if the image is greater than 1 px * 1 px size (that is a check for missing image)
                                 Result.success(it.painter)
                             } else {
                                 Result.failure(Exception("Invalid image size")) // Returns exception if the image is less than or equal to 1 px * 1 px size
