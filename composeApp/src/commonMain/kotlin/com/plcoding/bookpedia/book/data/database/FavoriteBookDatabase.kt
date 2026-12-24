@@ -12,7 +12,7 @@ import androidx.room.TypeConverters
 @TypeConverters(
     StringListTypeConverter::class
 )
-@ConstructedBy(BookDatabaseConstructor::class)
+@ConstructedBy(BookDatabaseConstructor::class)  // Tells Room how to create the database on iOS
 abstract class FavoriteBookDatabase : RoomDatabase() {
     abstract val favoriteBookDao: FavoriteBookDao
 
