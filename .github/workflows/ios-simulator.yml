@@ -1,0 +1,74 @@
+name: iOS Simulator Debug Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Adjust these to match your project
+env:
+  MODULE: composeApp          # KMP module that produces the iOS framework
+  IOS_DIR: iosApp             # folder containing the Xcode project
+  SCHEME: iosApp              # Xcode scheme name
+
+jobs:
+  build:
+    runs-on: macos-26         # Apple Silicon runner
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('**/libs.versions.toml', '**/*.gradle.kts') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Install CocoaPods dependencies (only if a Podfile exists)
+        if: hashFiles(format('{0}/Podfile', env.IOS_DIR)) != ''
+        run: |
+          ./gradlew ":$MODULE:generateDummyFramework"
+          cd "$IOS_DIR" && pod install
+
+      - name: Build for iOS Simulator
+        run: |
+          if [ -d "$IOS_DIR/$SCHEME.xcworkspace" ]; then
+            TARGET=(-workspace "$IOS_DIR/$SCHEME.xcworkspace")
+          else
+            TARGET=(-project "$IOS_DIR/$SCHEME.xcodeproj")
+          fi
+
+          xcodebuild "${TARGET[@]}" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package .app
+        run: |
+          APP=$(find build/DerivedData/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP" || { echo "No .app found"; exit 1; }
+          ditto -c -k --keepParent "$APP" ios-simulator-app.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-debug
+          path: ios-simulator-app.zip
+          retention-days: 14
