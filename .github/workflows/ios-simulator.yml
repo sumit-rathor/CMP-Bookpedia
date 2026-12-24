@@ -2,7 +2,7 @@ name: iOS Simulator Debug Build
 
 on:
   push:
-    branches: [main]
+    branches: [my-progress-updated]
   pull_request:
   workflow_dispatch:
 
