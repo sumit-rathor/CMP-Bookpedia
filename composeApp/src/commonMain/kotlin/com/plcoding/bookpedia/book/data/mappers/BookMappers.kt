@@ -4,6 +4,8 @@ import com.plcoding.bookpedia.book.data.database.BookEntity
 import com.plcoding.bookpedia.book.data.dto.SearchedBookDto
 import com.plcoding.bookpedia.book.domain.Book
 
+// Mapper functions to convert one data model to another
+
 fun SearchedBookDto.toBook(): Book {
     return Book(
         id = id.substringAfterLast("/"),
