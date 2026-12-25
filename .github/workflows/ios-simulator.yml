@@ -2,7 +2,7 @@ name: iOS Simulator Debug Build
 
 on:
   push:
-    branches: [my-progress-updated]
+    branches: [ci-testing]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -10,7 +10,7 @@ on:
         description: macOS runner
         type: choice
         options: [macos-15, macos-latest, macos-26-intel, macos-15-intel]
-        default: macos-15
+        default: macos-26-intel
 
 # Adjust these to match your project
 env:
@@ -20,7 +20,7 @@ env:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-15' }}   # macOS runner
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}   # macOS runner
     timeout-minutes: 60
 
     steps:
