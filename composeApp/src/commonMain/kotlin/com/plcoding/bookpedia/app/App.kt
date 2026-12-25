@@ -4,16 +4,11 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -44,10 +39,10 @@ fun App() {
             // Forward navigation
             enterTransition = { slideInHorizontally { fullWidth -> fullWidth } },
             exitTransition = { slideOutHorizontally() },
-            // Toolbar back => Back arrow that the app draws / navigateUp()
+            // Toolbar back => Back arrow that the app draws / System back button / navigateUp()
             popEnterTransition = { popEnter() },
             popExitTransition = { popExit() },
-            // System back gesture
+            // System back gesture / swipe back gesture
             predictivePopEnterTransition = { popEnter() },
             predictivePopExitTransition = { popExit() }
         ) {

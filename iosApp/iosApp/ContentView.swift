@@ -13,7 +13,8 @@ struct ComposeView: UIViewControllerRepresentable {
 struct ContentView: View {
     var body: some View {
         ComposeView()
-                .ignoresSafeArea() // Compose has own keyboard handler
+                .ignoresSafeArea(.keyboard)
+                .ignoresSafeArea(.container) // Compose has own keyboard handler
     }
 }
 
