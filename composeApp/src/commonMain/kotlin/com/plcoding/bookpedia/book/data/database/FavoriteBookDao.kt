@@ -3,7 +3,6 @@ package com.plcoding.bookpedia.book.data.database
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
-import com.plcoding.bookpedia.book.domain.Book
 import kotlinx.coroutines.flow.Flow
 
 @Dao

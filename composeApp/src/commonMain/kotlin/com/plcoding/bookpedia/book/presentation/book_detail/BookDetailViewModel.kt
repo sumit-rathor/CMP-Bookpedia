@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 
 class BookDetailViewModel(
     private val bookRepository: BookRepository,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle  // IDK, if I missed the implementation of this, or it is useful or not.
 ) : ViewModel() {
 
     private val bookId = savedStateHandle.toRoute<Route.BookDetail>().id
@@ -80,7 +80,7 @@ class BookDetailViewModel(
                         isLoading = false
                     ) }
                 }
-                .onError { error ->
+                .onError {
                     _state.update { it.copy(
                         isLoading = false
                     ) }
