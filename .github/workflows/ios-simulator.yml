@@ -9,7 +9,7 @@ on:
       runner:
         description: macOS runner
         type: choice
-        options: [macos-15, macos-26]
+        options: [macos-15, macos-latest]
         default: macos-15
 
 # Adjust these to match your project
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - uses: gradle/actions/setup-gradle@v5
 
