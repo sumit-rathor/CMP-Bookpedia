@@ -1,5 +1,7 @@
 package com.plcoding.bookpedia.app
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
@@ -32,17 +34,28 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App() {
     MaterialTheme {
         val navController = rememberNavController()
+
+        val popEnter: () -> EnterTransition = { slideInHorizontally() }
+        val popExit: () -> ExitTransition = { slideOutHorizontally { fullWidth -> fullWidth } }
+
         NavHost(
             navController = navController,
-            startDestination = Route.BookGraph
+            startDestination = Route.BookGraph,
+            // Forward navigation
+            enterTransition = { slideInHorizontally { fullWidth -> fullWidth } },
+            exitTransition = { slideOutHorizontally() },
+            // Toolbar back => Back arrow that the app draws / navigateUp()
+            popEnterTransition = { popEnter() },
+            popExitTransition = { popExit() },
+            // System back gesture
+            predictivePopEnterTransition = { popEnter() },
+            predictivePopExitTransition = { popExit() }
         ) {
+
             navigation<Route.BookGraph>(
                 startDestination = Route.BookList
             ) {
-                composable<Route.BookList>(
-                    exitTransition = { slideOutHorizontally() },
-                    popEnterTransition = { slideInHorizontally() }
-                ) {
+                composable<Route.BookList> {
                     val viewModel = koinViewModel<BookListViewModel>()
                     val selectedBookViewModel =
                         it.sharedKoinViewModel<SelectedBookViewModel>(navController)
@@ -61,18 +74,7 @@ fun App() {
                         }
                     )
                 }
-                composable<Route.BookDetail>(
-                    enterTransition = {
-                        slideInHorizontally { initialOffset ->
-                            initialOffset
-                        }
-                    },
-                    exitTransition = {
-                        slideOutHorizontally { initialOffset ->
-                            initialOffset
-                        }
-                    }
-                ) {
+                composable<Route.BookDetail> {
                     val viewModel = koinViewModel<BookDetailViewModel>()
                     val selectedBookViewModel =
                         it.sharedKoinViewModel<SelectedBookViewModel>(navController)
