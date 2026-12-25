@@ -20,4 +20,7 @@ interface FavoriteBookDao {
 
     @Query("DELETE FROM BookEntity WHERE id = :id")
     suspend fun deleteFavoriteBook(id: String)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM BookEntity WHERE id = :id)")
+    fun isBookFavorite(id: String): Flow<Boolean>
 }

@@ -48,11 +48,7 @@ class DefaultBookRepository(
     }
 
     override fun isBookFavorite(id: String): Flow<Boolean> {
-        return favoriteBookDao
-            .getFavoriteBooks()
-            .map { bookEntities ->
-                bookEntities.any { it.id == id }
-            }
+        return favoriteBookDao.isBookFavorite(id)
     }
 
     override suspend fun markAsFavorite(book: Book): EmptyResult<DataError.Local> {
